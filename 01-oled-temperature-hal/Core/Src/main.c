@@ -25,7 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "bme280.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,7 +46,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+volatile int     dbg_init;
+volatile int     dbg_read;
+volatile int32_t dbg_temp;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -93,7 +95,8 @@ int main(void)
   MX_I2C1_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-
+  dbg_init = bme280_init();
+  HAL_Delay(10);               // pierwszy pomiar w trybie normal
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -103,6 +106,10 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+	  int32_t t;
+	  dbg_read = bme280_read_temperature(&t);
+	  if (dbg_read) dbg_temp = t;
+	  HAL_Delay(1000);
   }
   /* USER CODE END 3 */
 }
